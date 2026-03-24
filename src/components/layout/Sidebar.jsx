@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 import { 
   LayoutDashboard, 
   FileText, 
@@ -8,7 +9,8 @@ import {
   LogOut,
   Building2,
   Users,
-  Bell
+  Bell,
+  Menu
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
@@ -19,7 +21,7 @@ const navItems = [
   { label: "Notifications", icon: Bell, path: "/notifications" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ className, onNavigate, isOpen, onToggle }) {
   const location = useLocation();
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
@@ -43,17 +45,27 @@ export default function Sidebar() {
   });
 
   return (
-    <aside className="w-64 min-h-screen bg-sidebar text-sidebar-foreground flex flex-col shadow-xl">
+    <aside className={cn("w-64 min-h-screen bg-sidebar text-sidebar-foreground flex flex-col shadow-xl", className)}>
       {/* Logo / Header */}
       <div className="p-6 border-b border-sidebar-border">
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3">
           <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
             <Building2 className="w-6 h-6 text-white" />
           </div>
-          <div>
+          <div className="flex-1">
             <h1 className="text-lg font-bold leading-tight">DocTracker</h1>
             <p className="text-xs text-white/70">Empowering Women Through Efficient and Inclusive Service Systems</p>
           </div>
+          {isOpen && (
+            <button
+              type="button"
+              aria-label="Collapse sidebar"
+              onClick={onToggle}
+              className="mt-1 h-7 w-7 rounded-md border border-white/20 bg-white/10 hover:bg-white/20 flex items-center justify-center"
+            >
+              <Menu className="w-3.5 h-3.5 text-white" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -66,6 +78,7 @@ export default function Sidebar() {
             <Link
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
               className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-base font-medium transition-all ${
                 isActive
                   ? "bg-white text-primary shadow-md"
@@ -89,6 +102,7 @@ export default function Sidebar() {
         <div className="px-4 pb-2">
           <Link
             to="/users"
+            onClick={onNavigate}
             className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-base font-medium transition-all ${
               location.pathname === "/users"
                 ? "bg-white text-primary shadow-md"
@@ -104,7 +118,10 @@ export default function Sidebar() {
       {/* Logout */}
       <div className="p-4 border-t border-sidebar-border">
         <button
-          onClick={() => base44.auth.logout('/login')}
+          onClick={() => {
+            if (onNavigate) onNavigate();
+            base44.auth.logout('/login');
+          }}
           className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/80 hover:bg-sidebar-accent hover:text-white transition-all w-full text-base font-medium"
         >
           <LogOut className="w-5 h-5" />
