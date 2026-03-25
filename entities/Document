@@ -9,9 +9,19 @@
     "classification": {
       "type": "string",
       "enum": [
-        "Commu Letter",
+        "Communication Letter",
         "Purchase Request",
-        "Request Letter"
+        "Request Letter",
+        "Disbursement",
+        "Vouchers",
+        "Obligation Requests",
+        "Resolutions",
+        "Travel Order/Itinerary of Travel",
+        "Program of Works/Budget Cost",
+        "Solicitation Letter",
+        "Executive Orders",
+        "Ordinances",
+        "Memorandums"
       ],
       "description": "Type/classification of the document"
     },
